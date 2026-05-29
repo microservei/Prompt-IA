@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Arte del Prompt — Guía Profesional · microservei</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--cyan:#22EFE0;--purple:#3F25BF;--cyan-dim:rgba(34,239,224,.15);--purple-dim:rgba(63,37,191,.18);--sidebar-w:264px;--radius:10px;--radius-lg:14px}
+[data-theme="dark"]{--bg:#07080d;--bg2:#0f1118;--bg3:#181c26;--bg4:#21263a;--border:rgba(255,255,255,.07);--border2:rgba(34,239,224,.18);--text:#e8ecf5;--text2:#b4b4b4;--text3:#dadada;--accent:var(--cyan);--accent2:var(--purple);--accent-glow:var(--cyan-dim);--card-bg:#0f1118;--card-bg2:#181c26;--green:#22c55e;--green-bg:rgba(34,197,94,.1);--red:#ef4444;--red-bg:rgba(239,68,68,.1);--amber:#f59e0b;--amber-bg:rgba(245,158,11,.1);--info-bg:var(--cyan-dim)}
+[data-theme="light"]{--bg:#f0f4fc;--bg2:#ffffff;--bg3:#f5f7fc;--bg4:#e8edf8;--border:rgba(0,0,0,.08);--border2:rgba(63,37,191,.25);--text:#0d0e1a;--text2:#3a3f58;--text3:#7a82a0;--accent:#1abfb3;--accent2:var(--purple);--accent-glow:rgba(26,191,179,.12);--card-bg:#ffffff;--card-bg2:#f0f4fc;--green:#16a34a;--green-bg:rgba(22,163,74,.08);--red:#dc2626;--red-bg:rgba(220,38,38,.08);--amber:#d97706;--amber-bg:rgba(217,119,6,.08);--info-bg:rgba(26,191,179,.1)}
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
+.bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:0;animation:orbFloat linear infinite}
+.orb1{width:600px;height:600px;background:radial-gradient(circle,var(--cyan) 0%,transparent 70%);top:-200px;left:-200px;animation-duration:18s}
+.orb2{width:500px;height:500px;background:radial-gradient(circle,var(--purple) 0%,transparent 70%);bottom:-150px;right:-150px;animation-duration:22s;animation-delay:-8s}
+.orb3{width:350px;height:350px;background:radial-gradient(circle,var(--cyan) 0%,transparent 70%);top:40%;right:10%;animation-duration:16s;animation-delay:-4s}
+.orb4{width:280px;height:280px;background:radial-gradient(circle,var(--purple) 0%,transparent 70%);bottom:20%;left:15%;animation-duration:24s;animation-delay:-12s}
+@keyframes orbFloat{0%{opacity:0;transform:translate(0,0) scale(1)}15%{opacity:.18}50%{opacity:.12;transform:translate(40px,-30px) scale(1.1)}85%{opacity:.18}100%{opacity:0;transform:translate(0,0) scale(1)}}
+[data-theme="light"] .orb{opacity:0!important}
+[data-theme="light"] .bg-canvas::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(34,239,224,.04) 0%,rgba(63,37,191,.05) 100%)}
+.bg-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:44px 44px;opacity:.4}
+[data-theme="light"] .bg-grid{opacity:.25}
+body::before,body::after{content:"";position:fixed;inset:-20%;z-index:-1;background-repeat:no-repeat;opacity:.7;filter:blur(80px);transform-origin:center;pointer-events:none;animation:orbit-bg 60s linear infinite}
+body::before{background-image:radial-gradient(circle at 20% 30%,rgba(113,250,241,.18),transparent 40%),radial-gradient(circle at 80% 20%,rgba(63,37,191,.18),transparent 45%),radial-gradient(circle at 60% 80%,rgba(106,62,238,.25),transparent 50%)}
+body::after{background-image:radial-gradient(circle at 30% 70%,rgba(113,250,241,.18),transparent 45%),radial-gradient(circle at 70% 50%,rgba(106,62,238,.25),transparent 50%);animation-duration:55s}
+@keyframes orbit-bg{0%{transform:rotate(0deg) translateX(4%) rotate(0deg)}50%{transform:rotate(180deg) translateX(6%) rotate(-180deg)}100%{transform:rotate(360deg) translateX(4%) rotate(-360deg)}}
+.layout{display:flex;min-height:100vh;position:relative;z-index:1}
+.sidebar{width:var(--sidebar-w);background:var(--bg2);border-right:1px solid var(--border);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;display:flex;flex-direction:column;transition:transform .3s,background .3s}
+.main{margin-left:var(--sidebar-w);flex:1;min-height:100vh}
+.sidebar-header{padding:20px 18px 16px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:14px}
+.ms-logo{width:120px;height:auto;display:block}
+.prompt-badge{display:flex;align-items:center;gap:8px;background:var(--accent-glow);border:1px solid var(--border2);border-radius:8px;padding:7px 10px}
+.prompt-badge-icon{font-size:20px;flex-shrink:0;line-height:1}
+.prompt-badge-text{font-size:11px;font-weight:600;color:var(--accent);letter-spacing:.04em;font-family:'Syne',sans-serif}
+.prompt-badge-sub{font-size:10px;color:var(--text3);margin-top:1px}
+.nav-group{padding:10px 10px 4px;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.1em}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 12px;border-radius:8px;cursor:pointer;transition:all .15s;margin:1px 6px;font-size:12.5px;color:var(--text2);font-weight:400;border:none;background:none;width:calc(100% - 12px);text-align:left;font-family:'DM Sans',sans-serif}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--accent-glow);color:var(--accent);border:1px solid var(--border2);font-weight:500}
+.nav-icon{font-size:13px;width:16px;text-align:center;flex-shrink:0;opacity:.7}
+.nav-item.active .nav-icon{opacity:1}
+.sidebar-footer{margin-top:auto;padding:14px 12px;border-top:1px solid var(--border)}
+.theme-btn{display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;font-weight:500;margin-bottom:10px}
+.theme-btn:hover{background:var(--accent-glow);color:var(--accent)}
+.theme-icon{font-size:15px}
+.topbar{display:none;position:sticky;top:0;z-index:99;background:var(--bg2);border-bottom:1px solid var(--border);padding:0 16px;height:56px;align-items:center;gap:12px}
+.menu-btn{background:none;border:none;color:var(--text);cursor:pointer;padding:6px;border-radius:6px;font-size:20px}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99}
+.overlay.open{display:block}
+.page{display:none;padding:44px 52px;max-width:900px;margin:0 auto;animation:fadein .3s ease}
+.page.active{display:block}
+@keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+h1{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;letter-spacing:-.8px;color:var(--text);margin-bottom:8px;line-height:1.15}
+h2{font-family:'Syne',sans-serif;font-size:21px;font-weight:700;letter-spacing:-.4px;color:var(--text);margin:34px 0 10px}
+h3{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--text);margin:22px 0 10px}
+h4{font-size:12px;font-weight:600;color:var(--text3);margin:16px 0 7px;text-transform:uppercase;letter-spacing:.07em}
+p{font-size:13px;color:var(--text2);line-height:1.75;margin-bottom:10px}
+.lead{font-size:14px;color:var(--text2);line-height:1.75;margin:10px 0 20px;max-width:700px}
+.page-header{margin-bottom:28px;padding-bottom:22px;border-bottom:1px solid var(--border)}
+.section-chip{display:inline-flex;align-items:center;gap:6px;background:var(--accent-glow);border:1px solid var(--border2);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:600;color:var(--accent);margin-bottom:14px;letter-spacing:.06em;text-transform:uppercase;font-family:'Syne',sans-serif}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:14px;transition:border-color .2s}
+.card:hover{border-color:var(--border2)}
+.card2{background:var(--card-bg2);border-radius:var(--radius);padding:15px;margin-bottom:10px}
+.card-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+.prompt-label{font-size:10px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.prompt{font-family:'DM Mono',monospace;font-size:12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:14px 15px;margin:6px 0 14px;color:var(--text2);line-height:1.75;white-space:pre-wrap;position:relative}
+.prompt-bad{background:var(--red-bg);border-color:rgba(239,68,68,.3)}
+.prompt-good{background:var(--green-bg);border-color:rgba(34,197,94,.3)}
+.copy-btn{position:absolute;top:9px;right:9px;background:var(--bg4);border:1px solid var(--border);color:var(--text3);font-size:11px;padding:4px 10px;border-radius:6px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;display:flex;align-items:center;gap:4px}
+.copy-btn:hover{background:var(--accent);color:#07080d;border-color:var(--accent);font-weight:600}
+.infobox,.warnbox,.dangerbox,.successbox{border-radius:var(--radius);padding:12px 16px;margin:12px 0;font-size:13px;line-height:1.7}
+.infobox{background:var(--info-bg);border-left:3px solid var(--accent);color:var(--text)}
+.warnbox{background:var(--amber-bg);border-left:3px solid var(--amber);color:var(--text)}
+.dangerbox{background:var(--red-bg);border-left:3px solid var(--red);color:var(--text)}
+.successbox{background:var(--green-bg);border-left:3px solid var(--green);color:var(--text)}
+.tag{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500;margin:2px}
+.t-cyan{background:var(--accent-glow);color:var(--accent);border:1px solid rgba(34,239,224,.25)}
+.t-purple{background:var(--purple-dim);color:#a78bfa;border:1px solid rgba(167,139,250,.25)}
+.t-green{background:var(--green-bg);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+.t-amber{background:var(--amber-bg);color:var(--amber);border:1px solid rgba(245,158,11,.2)}
+.t-red{background:var(--red-bg);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.t-gray{background:var(--bg4);color:var(--text3);border:1px solid var(--border)}
+.steps{display:flex;flex-direction:column;margin:14px 0}
+.step-item{display:flex;gap:14px;position:relative}
+.step-line{position:absolute;left:13px;top:28px;bottom:0;width:1px;background:var(--border2)}
+.step-item:last-child .step-line{display:none}
+.step-dot{width:28px;height:28px;border-radius:50%;background:var(--bg3);border:2px solid var(--accent);color:var(--accent);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;z-index:1;font-family:'Syne',sans-serif}
+.step-body{flex:1;padding-bottom:20px}
+.step-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px}
+.step-desc{font-size:13px;color:var(--text2);line-height:1.65}
+.tbl-wrap{overflow-x:auto;margin:12px 0;border-radius:var(--radius-lg);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead{background:var(--bg3)}
+th{text-align:left;font-weight:600;font-size:11px;color:var(--text3);padding:10px 14px;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border)}
+td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text2);line-height:1.55;vertical-align:top}
+tr:last-child td{border-bottom:none}tr:hover td{background:var(--bg3)}
+.level-item{display:flex;gap:14px;padding:16px;border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:10px;transition:border-color .2s}
+.level-item:hover{border-color:var(--border2)}
+.level-bar{width:3px;border-radius:2px;flex-shrink:0}
+.level-body{flex:1}
+.level-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px}
+.level-desc{font-size:13px;color:var(--text2);line-height:1.6}
+.level-ex{font-size:11.5px;color:var(--text3);margin-top:8px;padding:8px 12px;background:var(--bg3);border-radius:8px;font-family:'DM Mono',monospace;line-height:1.65}
+.checklist{list-style:none;display:flex;flex-direction:column;gap:7px}
+.checklist li{display:flex;gap:10px;font-size:13px;color:var(--text2);line-height:1.55}
+.ci{flex-shrink:0;font-size:14px;margin-top:1px}
+.ci.ok{color:var(--green)}.ci.no{color:var(--red)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.cb{background:var(--red-bg);border:1px solid rgba(239,68,68,.25);border-radius:var(--radius);padding:12px}
+.cg{background:var(--green-bg);border:1px solid rgba(34,197,94,.25);border-radius:var(--radius);padding:12px}
+.clabel{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+.cb .clabel{color:var(--red)}.cg .clabel{color:var(--green)}
+.ctext{font-size:12px;color:var(--text2);line-height:1.55}
+.formula{border:1px solid rgba(245,158,11,.3);border-radius:var(--radius-lg);padding:18px;margin:14px 0;background:var(--amber-bg)}
+.formula-lbl{font-size:10px;font-weight:700;color:var(--amber);text-transform:uppercase;letter-spacing:.1em;margin-bottom:7px}
+.formula-main{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--text);margin-bottom:8px}
+.formula-ex{font-size:12px;color:var(--text3);line-height:1.65;font-family:'DM Mono',monospace}
+.divider{height:1px;background:var(--border);margin:26px 0}
+.pill-nav{display:flex;gap:6px;flex-wrap:wrap;background:var(--bg3);border-radius:10px;padding:5px;margin-bottom:18px}
+.pill{padding:6px 13px;border-radius:7px;font-size:12px;cursor:pointer;border:none;background:none;color:var(--text3);transition:all .15s;font-family:'DM Sans',sans-serif;font-weight:500}
+.pill:hover{color:var(--text);background:var(--bg4)}
+.pill.on{background:var(--accent);color:#07080d;font-weight:600}
+.home-hero{padding:52px 0 40px;border-bottom:1px solid var(--border);margin-bottom:44px;position:relative}
+.home-eyebrow{font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px;font-family:'Syne',sans-serif}
+.home-title{font-family:'Syne',sans-serif;font-size:48px;font-weight:800;line-height:1.05;letter-spacing:-1.5px;color:var(--text);margin-bottom:18px}
+.home-title .hl{background:linear-gradient(135deg,var(--cyan),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.home-stats{display:flex;gap:32px;flex-wrap:wrap;margin-top:28px}
+.stat-n{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--accent)}
+.stat-l{font-size:11px;color:var(--text3);margin-top:3px}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.home-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px;cursor:pointer;transition:all .22s;position:relative;overflow:hidden}
+.home-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--accent-glow),var(--purple-dim));opacity:0;transition:opacity .22s}
+.home-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.home-card:hover::before{opacity:1}
+.hc-icon{font-size:22px;margin-bottom:12px;position:relative;z-index:1}
+.hc-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text);margin-bottom:5px;position:relative;z-index:1}
+.hc-desc{font-size:12px;color:var(--text3);line-height:1.6;position:relative;z-index:1}
+.hc-arrow{position:absolute;bottom:16px;right:16px;color:var(--accent);font-size:16px;opacity:0;transition:opacity .2s,transform .2s;z-index:1}
+.home-card:hover .hc-arrow{opacity:1;transform:translateX(3px)}
+.tip-block{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:12px 15px;margin:10px 0;font-size:12.5px;color:var(--text2);line-height:1.65}
+.tip-block strong{color:var(--accent)}
+.expand-section{border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:10px;overflow:hidden}
+.expand-header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;cursor:pointer;background:var(--bg3);transition:background .15s}
+.expand-header:hover{background:var(--bg4)}
+.expand-title{font-size:13px;font-weight:600;color:var(--text)}
+.expand-arrow{color:var(--accent);font-size:14px;transition:transform .2s}
+.expand-body{padding:16px;background:var(--card-bg);display:none}
+.expand-body.open{display:block}
+.expand-section.open .expand-arrow{transform:rotate(180deg)}
+.principle-card{display:flex;gap:14px;padding:18px;border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:10px;transition:all .2s}
+.principle-card:hover{border-color:var(--border2);background:var(--bg3)}
+.principle-num{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--accent);width:36px;flex-shrink:0;line-height:1.2}
+.principle-body{flex:1}
+.principle-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:5px;font-family:'Syne',sans-serif}
+.principle-desc{font-size:13px;color:var(--text2);line-height:1.7}
+.principle-tip{font-size:12px;color:var(--text3);margin-top:8px;padding:8px 10px;background:var(--bg4);border-radius:7px;font-family:'DM Mono',monospace;line-height:1.6}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}.topbar{display:flex}.page{padding:24px 18px}
+  .home-title{font-size:30px}.home-grid,.g2,.g3,.compare{grid-template-columns:1fr}
+  h1{font-size:22px}
+}
+.sidebar::-webkit-scrollbar{width:3px}.sidebar::-webkit-scrollbar-thumb{background:var(--border2)}
+</style>
+</head>
+<body>
+<div class="bg-canvas"><div class="bg-grid"></div><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div><div class="orb orb4"></div></div>
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <img class="ms-logo" id="logo-main" src="logo-dark.png" alt="microservei">
+    <div class="prompt-badge">
+      <span class="prompt-badge-icon">✦</span>
+      <div><div class="prompt-badge-text">Prompt Engineering</div><div class="prompt-badge-sub">Guía Profesional</div></div>
+    </div>
+  </div>
+  <div class="nav-group">Inicio</div>
+  <button class="nav-item active" onclick="show('home',this)"><span class="nav-icon">⌂</span>Home</button>
+  <div class="nav-group">El arte del prompt</div>
+  <button class="nav-item" onclick="show('prompt',this)"><span class="nav-icon">✦</span>Fundamentos</button>
+  <button class="nav-item" onclick="show('formula',this)"><span class="nav-icon">◈</span>La fórmula</button>
+  <button class="nav-item" onclick="show('principios',this)"><span class="nav-icon">▲</span>Los 15 principios</button>
+  <button class="nav-item" onclick="show('errores',this)"><span class="nav-icon">⚠</span>Errores comunes</button>
+  <button class="nav-item" onclick="show('iteracion',this)"><span class="nav-icon">⟳</span>Iterar y refinar</button>
+  <button class="nav-item" onclick="show('tipos',this)"><span class="nav-icon">⬡</span>Tipos de prompt</button>
+  <div class="nav-group">Recursos</div>
+  <button class="nav-item" onclick="show('biblioteca',this)"><span class="nav-icon">❋</span>Biblioteca de prompts</button>
+  <div class="sidebar-footer">
+    <button class="theme-btn" onclick="toggleTheme()"><span class="theme-icon" id="theme-icon">☀</span><span id="theme-label">Modo claro</span></button>
+    <p style="font-size:11px;color:var(--text3);line-height:1.6"><strong style="color:var(--text2)">microservei.com</strong></p>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="topbar" id="topbar">
+    <button class="menu-btn" onclick="openSidebar()">☰</button>
+    <img class="ms-logo" id="logo-top" src="logo-dark.png" alt="microservei" style="height:28px">
+    <button class="theme-btn" onclick="toggleTheme()" style="margin:0;padding:6px 10px;width:auto"><span class="theme-icon" id="theme-icon-mobile">☀</span></button>
+  </div>
+
+  <!-- HOME -->
+  <div id="home" class="page active">
+    <div class="home-hero">
+      <div class="home-eyebrow">Prompt Engineering · microservei</div>
+      <h1 class="home-title">Domina el arte de<br>escribir <span class="hl">buenos prompts</span></h1>
+      <p class="lead">La calidad de lo que obtienes de cualquier IA depende casi al 100% de cómo le preguntas. Esta guía te da la teoría, los principios y los ejemplos reales para pasar de resultados genéricos a resultados excepcionales.</p>
+      <div class="home-stats">
+        <div class="stat"><div class="stat-n">15</div><div class="stat-l">principios</div></div>
+        <div class="stat"><div class="stat-n">50+</div><div class="stat-l">prompts reales</div></div>
+        <div class="stat"><div class="stat-n">6</div><div class="stat-l">secciones</div></div>
+        <div class="stat"><div class="stat-n">∞</div><div class="stat-l">aplicaciones</div></div>
+      </div>
+    </div>
+    <div class="home-grid">
+      <div class="home-card" onclick="show('prompt',null)"><div class="hc-icon">🧠</div><div class="hc-title">Fundamentos</div><div class="hc-desc">Qué es un prompt, cómo lo procesa la IA y por qué la mayoría falla.</div><div class="hc-arrow">→</div></div>
+      <div class="home-card" onclick="show('formula',null)"><div class="hc-icon">⚗️</div><div class="hc-title">La fórmula maestra</div><div class="hc-desc">Los 7 ingredientes de un prompt perfecto y cómo combinarlos.</div><div class="hc-arrow">→</div></div>
+      <div class="home-card" onclick="show('principios',null)"><div class="hc-icon">✦</div><div class="hc-title">Los 15 principios</div><div class="hc-desc">Las reglas que separan los resultados mediocres de los excepcionales.</div><div class="hc-arrow">→</div></div>
+      <div class="home-card" onclick="show('tipos',null)"><div class="hc-icon">⬡</div><div class="hc-title">Tipos de prompt</div><div class="hc-desc">Instrucción, rol, cadena, few-shot, reflexión... cuándo usar cada uno.</div><div class="hc-arrow">→</div></div>
+      <div class="home-card" onclick="show('iteracion',null)"><div class="hc-icon">⟳</div><div class="hc-title">Iterar y refinar</div><div class="hc-desc">El primer resultado es un borrador. Aprende a mejorarlo en segundos.</div><div class="hc-arrow">→</div></div>
+      <div class="home-card" onclick="show('biblioteca',null)"><div class="hc-icon">❋</div><div class="hc-title">Biblioteca de prompts</div><div class="hc-desc">50+ prompts listos para copiar y adaptar, organizados por situación.</div><div class="hc-arrow">→</div></div>
+    </div>
+    <div class="infobox" style="margin-top:24px">💡 <strong>¿Por dónde empezar?</strong> Si eres nuevo → <strong>Fundamentos → Fórmula → Principios</strong>. Si ya tienes experiencia → <strong>Tipos de prompt → Iteración → Biblioteca</strong>.</div>
+  </div>
+
+  <!-- FUNDAMENTOS -->
+  <div id="prompt" class="page">
+    <div class="page-header">
+      <div class="section-chip">01 · Teoría</div>
+      <h1>Fundamentos del prompt</h1>
+      <p class="lead">Antes de escribir prompts avanzados, hay que entender qué ocurre realmente cuando envías un mensaje a un modelo de IA. La mayoría usa la IA sin entender esto — y se nota en los resultados.</p>
+    </div>
+
+    <h2>¿Qué es un prompt?</h2>
+    <p>Un prompt es cualquier texto que introduces en un modelo de lenguaje para obtener una respuesta. Pero la definición técnica va más lejos: es la instrucción que condiciona todo el espacio de respuestas posibles del modelo. Un modelo de lenguaje no "entiende" en el sentido humano — predice el texto más probable dado el contexto que le has proporcionado. Por eso el prompt lo es todo: define el contexto, y el contexto define la predicción.</p>
+    <p>Cuando un modelo da una respuesta mala, en el 90% de los casos el problema no está en el modelo sino en el prompt. La IA no adivina intenciones; trabaja con lo que tiene. Si le das poco, usa sus defaults; si le das mucho contexto preciso, sus outputs se ajustan a ese contexto.</p>
+
+    <div class="infobox">🧠 <strong>Concepto clave:</strong> Los modelos de lenguaje son máquinas de completar contexto. Tu trabajo como prompt engineer es darles el contexto más rico y preciso posible para que su "completado" sea exactamente lo que necesitas.</div>
+
+    <h2>Por qué la mayoría falla</h2>
+    <div class="g2">
+      <div class="cb"><div class="clabel">Error de mentalidad</div><div class="ctext">Tratar la IA como un oráculo al que se le hacen preguntas cortas y se espera magia. "Escríbeme un correo" — sin más.</div></div>
+      <div class="cg"><div class="clabel">La mentalidad correcta</div><div class="ctext">Tratar la IA como un colaborador muy capaz que necesita briefing detallado, igual que un consultor externo. Cuanto más contexto le das, mejor trabaja.</div></div>
+    </div>
+
+    <p>La diferencia entre un prompt de aficionado y uno de profesional no es técnica — es de pensamiento. El profesional, antes de escribir el prompt, se pregunta: ¿Quién tiene que ser la IA para responder esto bien? ¿Qué sabe y qué no sabe sobre mi situación? ¿Cómo quiero que sea el output exactamente? Solo después escribe.</p>
+
+    <h2>El modelo de comunicación del prompt</h2>
+    <div class="steps">
+      <div class="step-item"><div class="step-line"></div><div class="step-dot">1</div><div class="step-body"><div class="step-title">Rol — quién es</div><div class="step-desc">Antes de hacer nada, el modelo necesita saber desde qué perspectiva responder. Un experto en ciberseguridad no escribe igual que un copywriter. Sin rol definido, el modelo adopta el rol genérico de "asistente útil" — que produce respuestas genéricas.</div></div></div>
+      <div class="step-item"><div class="step-line"></div><div class="step-dot">2</div><div class="step-body"><div class="step-title">Contexto — qué situación</div><div class="step-desc">Es la información que el modelo no puede saber por sí solo: quién es el destinatario, cuál es el problema real, qué ha pasado antes, qué restricciones existen. Sin contexto, el modelo rellena con lo más probable estadísticamente — que rara vez coincide con tu caso concreto.</div></div></div>
+      <div class="step-item"><div class="step-line"></div><div class="step-dot">3</div><div class="step-body"><div class="step-title">Tarea — qué hacer exactamente</div><div class="step-desc">No "escribe algo sobre X" sino una instrucción precisa: qué tipo de texto, con qué estructura, con qué objetivo. La ambigüedad en la tarea produce ambigüedad en el resultado.</div></div></div>
+      <div class="step-item"><div class="step-line"></div><div class="step-dot">4</div><div class="step-body"><div class="step-title">Formato — cómo debe verse el output</div><div class="step-desc">Lista, párrafos, tabla, email, JSON, resumen ejecutivo. Si no lo especificas, el modelo elige el formato más común para esa tarea — que puede no ser el que necesitas. Decirle el formato es tan importante como decirle qué hacer.</div></div></div>
+      <div class="step-item"><div class="step-dot">5</div><div class="step-body"><div class="step-title">Restricciones — qué evitar</div><div class="step-desc">Las instrucciones negativas son igual de poderosas que las positivas. "Sin tecnicismos", "sin más de 150 palabras", "no uses la palabra solución". Las restricciones acotan el espacio de respuestas y evitan los vicios más comunes del modelo.</div></div></div>
+    </div>
+
+    <div class="divider"></div>
+    <h2>La pirámide de calidad del prompt</h2>
+    <p>No todos los elementos de un prompt tienen el mismo peso. Aquí están ordenados por impacto en la calidad del resultado:</p>
+    <div class="level-item"><div class="level-bar" style="background:var(--red)"></div><div class="level-body"><div class="level-name">Nivel base — Tarea</div><div class="level-desc">Sin una tarea clara, nada más funciona. "Escríbeme un correo" sin más contexto produce el peor resultado posible. La tarea es el núcleo.</div><div class="level-ex">❌ "Escríbeme un email" → ✓ "Redacta un email de seguimiento a un cliente que no ha respondido en 5 días"</div></div></div>
+    <div class="level-item"><div class="level-bar" style="background:var(--amber)"></div><div class="level-body"><div class="level-name">Nivel 2 — Contexto + Destinatario</div><div class="level-desc">El mayor salto cualitativo. Añadir quién recibe el output y en qué situación transforma un texto genérico en uno específico y útil. Es el elemento más infrautilizado.</div><div class="level-ex">✓ Añade: "El cliente es el CFO de una pyme de 20 personas, sin equipo IT, que está considerando no renovar el contrato"</div></div></div>
+    <div class="level-item"><div class="level-bar" style="background:var(--green)"></div><div class="level-body"><div class="level-name">Nivel 3 — Rol + Tono</div><div class="level-desc">El rol calibra el vocabulario y la perspectiva. El tono define la relación emocional con el texto. Juntos determinan si el resultado suena creíble y adecuado.</div><div class="level-ex">✓ Añade: "Actúa como consultor IT. Tono: profesional y cercano, sin alarmismo"</div></div></div>
+    <div class="level-item"><div class="level-bar" style="background:var(--accent)"></div><div class="level-body"><div class="level-name">Nivel 4 — Formato + Longitud + Restricciones</div><div class="level-desc">El nivel de refinamiento que hace que el output llegue listo para usar, sin retrabajo. Esencial para prompts que se reutilizan o integran en flujos de trabajo.</div><div class="level-ex">✓ Añade: "Formato: email. Máximo 120 palabras. Sin frases de cierre genéricas."</div></div></div>
+  </div>
+
+  <!-- LA FÓRMULA -->
+  <div id="formula" class="page">
+    <div class="page-header">
+      <div class="section-chip">02 · Teoría</div>
+      <h1>La fórmula del prompt perfecto</h1>
+      <p class="lead">No existe una fórmula única, pero sí un conjunto de ingredientes que, cuantos más incluyas, mejor será el resultado. Este es el framework más práctico para construir prompts de forma sistemática.</p>
+    </div>
+
+    <div class="formula"><div class="formula-lbl">La fórmula maestra</div><div class="formula-main">Rol + Tarea + Contexto + Destinatario + Objetivo + Tono + Formato + Longitud + Restricciones</div><div class="formula-ex">Mínimo imprescindible: Tarea + Contexto + Tono. Cuantos más ingredientes incluyas, más preciso y útil será el resultado.</div></div>
+
+    <h2>Desglose de cada ingrediente</h2>
+
+    <div class="expand-section" id="exp-rol">
+      <div class="expand-header" onclick="toggleExpand('exp-rol')">
+        <span class="expand-title">🎭 ROL — Quién es la IA en este prompt</span>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-body">
+        <p>Asignar un rol antes de la tarea es el cambio más potente que puedes hacer. El rol activa un conjunto de conocimientos, vocabulario y perspectiva que el modelo mantiene durante toda la respuesta. Sin rol, el modelo actúa como "asistente genérico" — que no conoce tu sector ni tu contexto.</p>
+        <p>Un buen rol incluye: especialidad + nivel de experiencia + perspectiva específica. No solo "experto en marketing" sino "director de marketing con 10 años en sector B2B que ha lanzado productos SaaS".</p>
+        <div class="compare">
+          <div class="cb"><div class="clabel">❌ Rol vago</div><div class="ctext">"Actúa como experto en ventas"</div></div>
+          <div class="cg"><div class="clabel">✓ Rol concreto</div><div class="ctext">"Actúa como director comercial de empresa IT con 15 años gestionando objeciones de precio en servicios recurrentes"</div></div>
+        </div>
+        <div class="tip-block">💡 <strong>Tip avanzado:</strong> Para tareas de análisis, puedes pedir perspectivas múltiples: "Analiza esto como lo haría el CFO, el director de marketing y el cliente final. Dame las 3 perspectivas."</div>
+      </div>
+    </div>
+
+    <div class="expand-section" id="exp-tarea">
+      <div class="expand-header" onclick="toggleExpand('exp-tarea')">
+        <span class="expand-title">📋 TAREA — Qué tiene que hacer exactamente</span>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-body">
+        <p>La tarea es el núcleo del prompt. Tiene que ser específica, verificable y no ambigua. Si la tarea puede interpretarse de dos formas, el modelo elegirá la interpretación más probable estadísticamente — que puede no ser la tuya.</p>
+        <p>Para tareas complejas, divide en subtareas numeradas. El modelo respeta la estructura que le das y es mejor en hacer cosas secuenciales que en interpretar instrucciones ambiguas largas.</p>
+        <div class="compare">
+          <div class="cb"><div class="clabel">❌ Tarea ambigua</div><div class="ctext">"Ayúdame con este correo"</div></div>
+          <div class="cg"><div class="clabel">✓ Tarea específica</div><div class="ctext">"Reescribe este correo para que: 1) abra con el beneficio concreto para el cliente, 2) anticipe la objeción de precio, 3) cierre con una CTA de baja fricción"</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="expand-section" id="exp-contexto">
+      <div class="expand-header" onclick="toggleExpand('exp-contexto')">
+        <span class="expand-title">🗂️ CONTEXTO — La información que la IA no puede saber</span>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-body">
+        <p>El contexto es el ingrediente más infrautilizado y el que mayor impacto tiene. Incluye todo lo que el modelo no puede saber por sí solo pero que cambia completamente la respuesta: quién eres, qué situación vives, qué ha pasado antes, qué limitaciones tienes.</p>
+        <p>Una forma práctica de pensar en el contexto: ¿Qué le contarías a un consultor externo en los primeros 5 minutos de reunión para que pudiera ayudarte bien? Eso es lo que va en el contexto.</p>
+        <div class="tip-block">💡 <strong>Tipos de contexto útiles:</strong> perfil del destinatario · historial de la situación · restricciones del entorno · tono previo de la conversación · resultado que quieres lograr · lo que ya has probado y no funcionó</div>
+      </div>
+    </div>
+
+    <div class="expand-section" id="exp-tono">
+      <div class="expand-header" onclick="toggleExpand('exp-tono')">
+        <span class="expand-title">🎨 TONO — El registro emocional y de voz</span>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-body">
+        <p>El tono no es solo "formal o informal". Es el registro completo que define cómo se siente el texto. Los mejores tono-descriptores son combinaciones de adjetivos precisos, a veces contradictorios en apariencia.</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Situación</th><th>Tono recomendado</th></tr></thead>
+          <tbody>
+            <tr><td>Cliente molesto</td><td>Firme, empático, sin excusas excesivas, orientado a solución</td></tr>
+            <tr><td>Propuesta comercial</td><td>Confiado, consultivo, sin presión, orientado a valor</td></tr>
+            <tr><td>Comunicación interna</td><td>Directo, claro, sin rodeos, colaborativo</td></tr>
+            <tr><td>Subida de precio</td><td>Seguro, profesional, sin disculpas, enfocado en calidad</td></tr>
+            <tr><td>Correo urgente</td><td>Urgente sin alarmismo, claro, con acción inmediata visible</td></tr>
+            <tr><td>Artículo técnico</td><td>Preciso, accesible, ejemplificado, sin jerga innecesaria</td></tr>
+          </tbody>
+        </table></div>
+        <div class="tip-block">💡 <strong>Técnica del anti-tono:</strong> Describe también qué tono quieres evitar. "Profesional pero no frío, cercano pero no informal, urgente pero sin alarmismo."</div>
+      </div>
+    </div>
+
+    <div class="expand-section" id="exp-formato">
+      <div class="expand-header" onclick="toggleExpand('exp-formato')">
+        <span class="expand-title">📐 FORMATO y LONGITUD — Cómo debe verse el output</span>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-body">
+        <p>El formato condiciona directamente la usabilidad del resultado. Un análisis bien razonado en párrafos libres puede ser inútil si lo que necesitas es una tabla para presentar a dirección. Define siempre cómo quieres que sea el output.</p>
+        <p>La longitud es igual de crítica. Los modelos tienden a extenderse porque statísticamente los textos largos "suenan más completos". Un límite de longitud fuerza densidad informativa: más valor en menos palabras.</p>
+        <div class="g2">
+          <div class="card2"><div class="card-title">Formatos más usados</div><ul class="checklist"><li><span class="ci ok">→</span>Email con asunto</li><li><span class="ci ok">→</span>Bullet points numerados</li><li><span class="ci ok">→</span>Tabla con columnas definidas</li><li><span class="ci ok">→</span>Resumen ejecutivo (estructura fija)</li><li><span class="ci ok">→</span>FAQ (pregunta + respuesta)</li><li><span class="ci ok">→</span>Código con comentarios</li><li><span class="ci ok">→</span>JSON / YAML estructurado</li></ul></div>
+          <div class="card2"><div class="card-title">Límites de longitud útiles</div><ul class="checklist"><li><span class="ci ok">→</span>"En máximo 3 frases"</li><li><span class="ci ok">→</span>"Máximo 150 palabras"</li><li><span class="ci ok">→</span>"5 puntos, 1 línea cada uno"</li><li><span class="ci ok">→</span>"Media página A4"</li><li><span class="ci ok">→</span>"El 60% del texto original"</li><li><span class="ci ok">→</span>"Un párrafo de apertura, 3 argumentos, cierre"</li></ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <h2>Prompt completo — ejemplo con todos los ingredientes</h2>
+    <div class="prompt" id="pp1">Actúa como consultor de ciberseguridad especializado en pymes del sector legal.
+
+CONTEXTO:
+Tengo un cliente (despacho de 12 personas, sin IT interno) que acaba
+de recibir un correo de phishing. No hizo clic, pero está asustado
+y ha perdido confianza en nuestra capacidad de protegerle.
+
+TAREA:
+Escribe un correo de respuesta que cumpla estos 4 objetivos:
+1. Tranquilizarle sin minimizar el riesgo real
+2. Explicar en 2 frases qué es el phishing (sin tecnicismos)
+3. Proponer una reunión de revisión de seguridad como siguiente paso natural
+4. Cerrar transmitiendo que está en buenas manos y que hemos actuado rápido
+
+TONO: Profesional, cercano, firme. Sin alarmismo ni sobreexcusas.
+FORMATO: Email con asunto incluido.
+LONGITUD: Máximo 150 palabras en el cuerpo.
+RESTRICCIONES: Sin usar las palabras "incidente" ni "amenaza".<button class="copy-btn" onclick="copyPrompt('pp1')">⎘ Copiar</button></div>
+    <div class="successbox">Este prompt tiene todos los ingredientes: rol con especialidad concreta, contexto de la situación, tarea dividida en 4 objetivos verificables, tono definido con precisión, formato, límite de longitud y restricciones explícitas. El resultado llega listo para enviar.</div>
+  </div>
+
+  <!-- LOS 15 PRINCIPIOS -->
+  <div id="principios" class="page">
+    <div class="page-header">
+      <div class="section-chip">03 · Buenas prácticas</div>
+      <h1>Los 15 principios del buen prompt</h1>
+      <p class="lead">Estas son las reglas que separan los resultados mediocres de los excepcionales. No son trucos — son principios basados en cómo funcionan los modelos de lenguaje a nivel técnico.</p>
+    </div>
+
+    <div class="principle-card">
+      <div class="principle-num">01</div>
+      <div class="principle-body">
+        <div class="principle-title">Asigna un rol antes de la tarea</div>
+        <div class="principle-desc">El rol es el primer filtro cognitivo. Calibra vocabulario, nivel de profundidad y perspectiva antes de que el modelo empiece a generar. Sin rol, el modelo adopta el registro más estadísticamente común para esa tarea — que suele ser genérico. El rol es especialmente crítico en tareas que requieren expertise: análisis técnicos, textos persuasivos, revisiones legales o contenido especializado.</div>
+        <div class="principle-tip">✓ "Actúa como director de operaciones con experiencia en digitalización de procesos en empresas de manufactura de 50-200 empleados."</div>
+      </div>
+    </div>
+
+    <div class="principle-card">
+      <div class="principle-num">02</div>
+      <div class="principle-body">
+        <div class="principle-title">Define el destinatario con precisión quirúrgica</div>
+        <div class="principle-desc">El output cambia radicalmente según quién lo reciba. "Un cliente" y "el CFO de una pyme de 25 personas que sufrió una brecha de datos hace 6 meses y ahora desconfía de los proveedores de IT" son mundos distintos. Cuanto más específico sea el perfil del destinatario — sector, cargo, nivel técnico, motivaciones, miedos — más ajustado será el texto. Este es el elemento más infrautilizado por usuarios no avanzados.</div>
+        <div class="principle-tip">✓ Incluye: cargo + sector + nivel de conocimiento técnico + qué le preocupa + qué relación tiene contigo</div>
+      </div>
+    </div>
+
+    <div class="principle-card">
+      <div class="principle-num">03</div>
+      <div class="principle-body">
+        <div class="principle-title">Declara el objetivo real, no la tarea superficial</div>
+        <div class="principle-desc">Hay una diferencia fundamental entre lo que pides y lo que quieres lograr. "Escribe un email" es una tarea. "Escribe un email cuyo único objetivo es conseguir una respuesta de sí o no antes del viernes, sin que el cliente se sienta presionado" es un objetivo. El modelo escribe diferente cuando entiende el para qué. Si no le dices el objetivo, optimiza para la forma — no para el resultado.</div>
+        <div class="principle-tip">✓ Añade siempre: "El objetivo de este texto es que [acción deseada] sin que [efecto negativo a evitar]."</div>
+      </div>
+    </div>
+
+    <div class="principle-card">
+      <div class="principle-num">04</div>
+      <div class="principle-body">
+        <div class="principle-title">Especifica el tono con adjetivos precisos — no genéricos</div>
+        <div class="principle-desc">"Profesional" no dice nada; todos los textos intentan ser profesionales. Los tono-descriptores útiles son combinaciones de adjetivos que definen el registro con matices: "firme pero sin agresividad", "urgente sin alarmismo", "empático pero orientado a la solución, sin victimismo". Complementa el tono positivo con el tono que quieres evitar — es igual de informativo.</div>
+        <div class="principle-tip">✓ Técnica: "Tono: [adjetivo 1] y [adjetivo 2]. Evitar: [adjetivo 3] y [adjetivo 4]."</div>
+      </div>
+    </div>
+
+    <div class="principle-card">
+      <div class="principle-num">05</div>
+      <div class="principle-body">
+        <div class="principle-title">Define el formato de salida siempre</div>
+        <div class="principle-desc">Si no especificas el formato, el modelo elige el más habitual para esa tarea — que puede no ser el que necesitas. Define el formato con el mismo nivel de detalle que el contenido: no solo "una lista" sino "una lista numerada de máximo 5 puntos, cada uno con título en negrita y 2 líneas de explicación". El formato es parte del output, no un añadido cosmético.</div>
+        <div class="principle-tip">✓ Para outputs complejos: "Estructura: [sección 1] / [sección 2] / [sección 3]. Cada sección: [descripción]."</div>
+      </div>
+    </div>
+
+    <div class="principle-card">
+      <div class="principle-num">06</div>
+      <div class="principle-body">
+        <div class="principle-title">Limita la longitud de forma explícita</div>
+        <div class="principle-desc">Los modelos de lenguaje tienden a generar textos más largos de lo necesario porque la completitud estadística favorece outputs extensos. Un límite de longitud fuerza al modelo a priorizar: con menos espacio, tiene que elegir qué incluir y qué descartar — y esa elección mejora la densidad informativa. El límite también facilita el uso directo del resultado sin necesidad de edición posterior.</div>
+        <div class="principle-tip">✓ Usa límites concretos: "En exactamente 3 párrafos", "Máximo 100 palabras", "5 puntos, 1 frase cada uno", "Media página A4".</div>
+      </div>
+    </div>
+
+    <div class="principle-card">
+      <div class="principle-num">07</div>
+      <div class="principle-body">
+        <div class="principle-title">Da ejemplos de lo que quieres (y lo que no quieres)</div>
+        <div class="principle-desc">Los ejemplos son el instrumento de calibración más preciso que existe en prompting. Una descripción abstracta de lo que quieres puede interpretarse de 10 formas distintas. Un ejemplo lo aclara todo en una sola lectura. Esto es lo que en prompting avanzado se llama "few-shot prompting": das 1-3 ejemplos del output deseado, y el modelo extrae el patrón y lo aplica. Igualmente valioso es el anti-ejemplo: muestra qué estilo o estructura quieres evitar.</div>
+        <div class="principle-tip">✓ "Quiero algo como este ejemplo: [ejemplo]. Evita este estilo: [contraejemplo]. La diferencia clave es [diferencia]."</div>
+      </div>
+    </div>
+
+    <div class="principle-card">
+      <div class="principle-num">08</div>
+      <div class="principle-body">
+        <div class="principle-title">Dile explícitamente qué evitar</div>
+        <div class="principle-desc">Las instrucciones negativas son igual de poderosas que las positivas y funcionan de forma diferente neuralmente en el modelo. "Sin tecnicismos", "no uses la palabra 'solución'", "sin saludos genéricos de empresa", "no menciones la competencia". Las restricciones negativas acotan el espacio de respuestas de forma muy eficaz y eliminan los vicios más comunes del modelo para esa tarea concreta.</div>
+        <div class="principle-tip">✓ Crea tu lista personal de restricciones para cada tipo de texto que produces con frecuencia. Reutilízala en cada prompt.</div>
+      </div>
+    </div>
+
+    <div class="principle-card">
+      <div class="principle-num">09</div>
+      <div class="principle-body">
+        <div class="principle-title">Pide al modelo que piense antes de responder</div>
+        <div class="principle-desc">Para tareas complejas o analíticas, puedes pedirle explícitamente que razone paso a paso antes de dar la respuesta final. Esto activa lo que se conoce como "chain-of-thought prompting" y mejora significativamente la calidad en tareas de razonamiento, análisis y decisión. El modelo que razona en voz alta antes de concluir comete menos errores lógicos que el que responde directamente.</div>
+        <div class="principle-tip">✓ Añade: "Antes de responder, razona paso a paso: [qué debe analizar]." o "Piensa en voz alta: ¿cuáles son los factores más relevantes aquí?"</div>
+      </div>
+    </div>
+
+    <div class="principle-card">
+      <div class="principle-num">10</div>
+      <div class="principle-body">
+        <div class="principle-title">Estructura el prompt con separadores visuales</div>
+        <div class="principle-desc">En prompts complejos, la estructura visual ayuda al modelo a procesar cada elemento de forma independiente y ordenada. Usa etiquetas en mayúsculas (TAREA:, CONTEXTO:, FORMATO:), saltos de línea, numeraciones y guiones. Un prompt bien estructurado visualmente produce outputs mejor estructurados. La legibilidad del prompt se transfiere parcialmente a la legibilidad del resultado.</div>
+        <div class="principle-tip">✓ Para prompts largos: separa CONTEXTO / TAREA / INSTRUCCIONES / FORMATO / RESTRICCIONES en bloques claramente delimitados.</div>
+      </div>
+    </div>
+
+    <div class="principle-card">
+      <div class="principle-num">11</div>
+      <div class="principle-body">
+        <div class="principle-title">Itera — el primer resultado es siempre un borrador</div>
+        <div class="principle-desc">Los usuarios novatos esperan magia en el primer intento. Los usuarios avanzados saben que el valor real está en la iteración. El primer output te da información: qué entiende el modelo de tu petición, qué aspectos ha priorizado, qué sigue ambiguo. A partir de ahí, los refinamientos son cortos y específicos: "el tono es demasiado formal", "añade un dato concreto en el segundo párrafo", "el cierre es débil, hazlo más directo". 2-4 iteraciones suelen ser suficientes para llegar al resultado óptimo.</div>
+        <div class="principle-tip">✓ Refinamientos típicos: "hazlo más corto", "el tono es X, cámbialo a Y", "el punto 3 no es relevante, sustitúyelo por Z", "añade más concreción en la parte de [sección]".</div>
+      </div>
+    </div>
+
+    <div class="principle-card">
+      <div class="principle-num">12</div>
+      <div class="principle-body">
+        <div class="principle-title">Pide perspectivas específicas para análisis más ricos</div>
+        <div class="principle-desc">En lugar de pedir "analiza esto", pide el análisis desde perspectivas concretas. "Analiza esta propuesta como lo haría el cliente, el competidor y el CFO de la empresa." o "¿Qué argumentos en contra tendría alguien que no confía en este enfoque?" Este tipo de prompt activa múltiples marcos de referencia en el modelo y produce análisis más completos, más honestos sobre limitaciones y más útiles para la toma de decisiones.</div>
+        <div class="principle-tip">✓ Usa el "Red Team prompt": "Actúa como un crítico muy exigente. ¿Qué es lo más débil de esta propuesta y por qué fallaría?"</div>
+      </div>
+    </div>
+
+    <div class="principle-card">
+      <div class="principle-num">13</div>
+      <div class="principle-body">
+        <div class="principle-title">Incluye el contexto de lo que ya existe</div>
+        <div class="principle-desc">Cuando pides al modelo que trabaje sobre algo que ya existe — un texto, una situación, una conversación — inclúyelo en el prompt. El modelo trabaja mejor cuando tiene el material real delante que cuando tiene que imaginarlo. Esto aplica a: reescrituras de textos, análisis de situaciones, respuestas a correos recibidos, revisión de documentos. Más contexto real = menos relleno genérico.</div>
+        <div class="principle-tip">✓ Para correos de respuesta: pega siempre el correo original. Para reescrituras: pega el texto a reescribir. No le pidas que "imagine" lo que ya tienes.</div>
+      </div>
+    </div>
+
+    <div class="principle-card">
+      <div class="principle-num">14</div>
+      <div class="principle-body">
+        <div class="principle-title">Guarda y reutiliza los prompts que funcionan</div>
+        <div class="principle-desc">Los usuarios expertos no inventan prompts nuevos cada vez — adaptan los que ya funcionan. Mantener una biblioteca personal de prompts es la diferencia entre el uso casual y el uso profesional de la IA. Organiza por tipo de tarea, incluye los parámetros que cambias en cada uso entre corchetes [como esto], y actualiza los que dejan de dar buenos resultados. En 3 meses, tendrás un activo de productividad muy valioso.</div>
+        <div class="principle-tip">✓ Estructura de prompt reutilizable: usa [VARIABLE] para los elementos que cambian. Ejemplo: "Escribe un follow-up para [TIPO DE CLIENTE] que no respondió en [X DÍAS] con el objetivo de [OBJETIVO]."</div>
+      </div>
+    </div>
+
+    <div class="principle-card">
+      <div class="principle-num">15</div>
+      <div class="principle-body">
+        <div class="principle-title">Adapta la profundidad del prompt a la complejidad de la tarea</div>
+        <div class="principle-desc">No todas las tareas requieren el mismo nivel de detalle en el prompt. Para tareas simples y repetitivas (resumir, traducir, reformatear), un prompt corto y directo es suficiente y más eficiente. Para tareas complejas, creativas o de alto impacto (propuestas, análisis estratégicos, documentos importantes), invierte en un prompt detallado — el tiempo que tardas en escribirlo se recupera con creces en la calidad del output y el menor tiempo de revisión posterior.</div>
+        <div class="principle-tip">✓ Regla práctica: si el resultado va a ser revisado por alguien importante o enviado a un cliente, vale la pena invertir 3-5 minutos en un prompt completo.</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <h2>Los 5 niveles de dominio del prompt</h2>
+    <div class="level-item"><div class="level-bar" style="background:var(--text3)"></div><div class="level-body"><div class="level-name">Nivel 1 — Reactivo</div><div class="level-desc">Prompts de una o dos palabras. Resultados genéricos e inconsistentes. La mayoría de usuarios vive aquí sin saberlo.</div><div class="level-ex">"Escribe un correo" / "Resume esto" / "Haz una presentación"</div></div></div>
+    <div class="level-item"><div class="level-bar" style="background:var(--accent)"></div><div class="level-body"><div class="level-name">Nivel 2 — Consciente</div><div class="level-desc">Añade destinatario, tono y límite de longitud. Los outputs dejan de ser genéricos. Primeras iteraciones de refinamiento.</div><div class="level-ex">"Escribe un correo para un cliente que valora no renovar. Tono: profesional. Máximo 5 líneas."</div></div></div>
+    <div class="level-item"><div class="level-bar" style="background:var(--green)"></div><div class="level-body"><div class="level-name">Nivel 3 — Avanzado</div><div class="level-desc">De "haz esto" a "piensa como". Asigna roles, da contexto rico, pide perspectivas específicas. Resultados cualitativamente distintos.</div><div class="level-ex">"Analiza este correo como si fueras el director financiero del cliente. ¿Qué le preocupa de verdad y por qué duda?"</div></div></div>
+    <div class="level-item"><div class="level-bar" style="background:var(--amber)"></div><div class="level-body"><div class="level-name">Nivel 4 — Profesional</div><div class="level-desc">Biblioteca de prompts reutilizables. Usa la IA para decidir, no solo para escribir. Prompts estructurados con todos los ingredientes de la fórmula.</div><div class="level-ex">"[Prompt de análisis pre-reunión con 4 secciones estructuradas, rol específico y output en formato tabla]"</div></div></div>
+    <div class="level-item"><div class="level-bar" style="background:#e879f9"></div><div class="level-body"><div class="level-name">Nivel 5 — Sistémico</div><div class="level-desc">Flujos de prompts encadenados. Prompts condicionales. Integración de la IA en procesos de negocio. La IA actúa antes de que el usuario piense solo.</div><div class="level-ex">"Reunión en 20 min. Dame: briefing del cliente, 3 objeciones probables, argumento de cierre, primera pregunta de apertura."</div></div></div>
+
+    <div class="divider"></div>
+    <h2>Plan de 4 semanas para subir de nivel</h2>
+    <div class="tbl-wrap"><table><thead><tr><th>Semana</th><th>Práctica diaria</th><th>Qué consigues</th></tr></thead><tbody>
+      <tr><td><strong style="color:var(--accent)">Semana 1</strong></td><td>Añade tono y límite de longitud a todos tus prompts</td><td>Eliminar respuestas genéricas y extensas</td></tr>
+      <tr><td><strong style="color:var(--accent)">Semana 2</strong></td><td>Empieza siempre con "Actúa como…" y define el destinatario</td><td>Activar perspectiva de rol y especificidad</td></tr>
+      <tr><td><strong style="color:var(--accent)">Semana 3</strong></td><td>Practica la iteración: 3 refinamientos por prompt hasta que llegue listo para usar</td><td>Descubrir la potencia de la iteración</td></tr>
+      <tr><td><strong style="color:var(--accent)">Semana 4</strong></td><td>Guarda tus 5 mejores prompts en una biblioteca personal y reutilízalos</td><td>Construir un activo de productividad propio</td></tr>
+    </tbody></table></div>
+  </div>
+
+  <!-- ERRORES COMUNES -->
+  <div id="errores" class="page">
+    <div class="page-header">
+      <div class="section-chip">04 · Buenas prácticas</div>
+      <h1>Errores comunes en prompting</h1>
+      <p class="lead">Entender por qué un prompt produce malos resultados es tan valioso como saber cómo escribir buenos prompts. Estos son los patrones de error más frecuentes.</p>
+    </div>
+
+    <div class="card"><div class="card-title">Error 1 — El prompt de una sola palabra</div><div class="prompt-label">❌ Malo</div><div class="prompt prompt-bad">"Correo" / "Analiza" / "Resume" / "Ayúdame con esto"</div><p style="font-size:13px;margin:6px 0 0">Sin contexto ni objetivo. El modelo produce el texto estadísticamente más probable para esa tarea — que es el más genérico posible. El problema no es la IA: es que no le has dado nada con lo que trabajar.</p><div class="successbox" style="margin-top:8px">✓ Mínimo necesario: Tarea + Contexto + Tono. En 3 líneas puedes transformar el resultado radicalmente.</div></div>
+
+    <div class="card"><div class="card-title">Error 2 — Aceptar el primer resultado sin iterar</div><p style="font-size:13px;margin:0 0 8px">El mayor error de productividad. El primer output es un punto de partida, no el destino. Los usuarios avanzados iteran 2-4 veces con instrucciones cortas y precisas. Cada iteración toma 10 segundos y puede mejorar el resultado un 30-50%.</p><div class="warnbox">⚠️ Si copias y pegas el primer resultado sin leerlo bien, estás dejando la mayor parte del valor de la IA sobre la mesa.</div></div>
+
+    <div class="card"><div class="card-title">Error 3 — Instrucciones contradictorias</div><div class="prompt-label">❌ Malo</div><div class="prompt prompt-bad">"Corto pero muy detallado, formal pero cercano, urgente pero sin presión, completo pero en 3 líneas"</div><p style="font-size:13px;margin:0">El modelo hace el promedio de instrucciones contradictorias — y el promedio suele ser malo. Si tienes instrucciones que parecen contradictorias, explica la tensión: "Conciso (máximo 5 líneas) pero con el argumento principal desarrollado en 2-3 frases."</p></div>
+
+    <div class="card"><div class="card-title">Error 4 — No dar contexto del destinatario</div><p style="font-size:13px;margin:0 0 8px">El error más costoso en términos de calidad. "El cliente es el CFO de una pyme de 20 personas, sin IT, que considera no renovar" cambia todo el resultado comparado con "un cliente". El modelo escribe para el destinatario que le describes — si no describes ninguno, escribe para el más genérico posible.</p></div>
+
+    <div class="card"><div class="card-title">Error 5 — Creer que la IA "entiende" lo que quieres sin decírselo</div><p style="font-size:13px;margin:0">La IA no tiene telepresencia. Si tienes en la cabeza "quiero que el correo sea cálido pero sin sonar desesperado y que incluya una pregunta abierta al final", eso tiene que estar en el prompt. Si no lo dices, no lo hará. La información que solo está en tu cabeza no existe para el modelo.</p></div>
+
+    <div class="card"><div class="card-title">Error 6 — Pedir demasiado en un solo prompt</div><p style="font-size:13px;margin:0 0 8px">Un prompt que pide 10 cosas produce outputs mediocres en todas ellas. Para tareas complejas, divide en prompts secuenciales: primero el análisis, luego la estructura, luego el texto. Cada prompt bien acotado produce mucho mejor resultado que un megaprompt con 15 requisitos.</p><div class="tip-block">💡 Regla práctica: si un prompt tiene más de 5 objetivos distintos, es probable que deba dividirse.</div></div>
+
+    <div class="card"><div class="card-title">Error 7 — No verificar datos numéricos o factuales</div><p style="font-size:13px;margin:0"><strong style="color:var(--red)">Regla de oro:</strong> Nunca uses datos numéricos, estadísticas o hechos específicos generados por la IA sin verificarlos. Los modelos pueden generar datos que suenan muy plausibles pero son incorrectos. Usa la IA para estructura, argumentación y texto — verifica siempre los datos concretos en fuentes primarias.</p></div>
+
+    <div class="card"><div class="card-title">Error 8 — Usar el mismo prompt genérico para todo</div><p style="font-size:13px;margin:0 0 8px">Un prompt que funciona bien para correos no funciona igual para análisis estratégicos, y viceversa. Los usuarios avanzados tienen prompts optimizados para cada tipo de tarea recurrente. No optimices un prompt genérico — optimiza un prompt para cada contexto específico.</p></div>
+
+    <div class="card"><div class="card-title">Error 9 — No guardar los prompts que funcionan</div><p style="font-size:13px;margin:0">Construye una biblioteca personal en un documento o app de notas. Los usuarios expertos no crean prompts nuevos para cada tarea — adaptan los suyos en segundos. Un prompt que tardaste 10 minutos en perfeccionar puede ahorrarte horas si lo reutilizas 50 veces.</p></div>
+  </div>
+
+  <!-- ITERACIÓN -->
+  <div id="iteracion" class="page">
+    <div class="page-header">
+      <div class="section-chip">05 · Técnica avanzada</div>
+      <h1>Iterar y refinar resultados</h1>
+      <p class="lead">La iteración es donde ocurre el verdadero trabajo. El primer prompt define la dirección; las iteraciones afinan el resultado hasta que llega listo para usar. Aprende a hacerlo de forma sistemática.</p>
+    </div>
+
+    <h2>El flujo de iteración eficiente</h2>
+    <div class="steps">
+      <div class="step-item"><div class="step-line"></div><div class="step-dot">1</div><div class="step-body"><div class="step-title">Primer prompt — define la dirección</div><div class="step-desc">El objetivo del primer prompt no es obtener el resultado perfecto — es obtener un borrador que te diga qué ha entendido el modelo y qué sigue ambiguo. Incluye los ingredientes esenciales (rol, tarea, contexto, tono) pero no te bloquees buscando la perfección en la formulación.</div></div></div>
+      <div class="step-item"><div class="step-line"></div><div class="step-dot">2</div><div class="step-body"><div class="step-title">Diagnóstico — qué funciona y qué no</div><div class="step-desc">Lee el resultado identificando qué partes están bien (no las toques) y qué partes fallan. Clasifica los fallos: ¿es el tono? ¿la estructura? ¿la longitud? ¿falta información específica? ¿hay información irrelevante? El diagnóstico preciso hace que los refinamientos sean cortos y efectivos.</div></div></div>
+      <div class="step-item"><div class="step-line"></div><div class="step-dot">3</div><div class="step-body"><div class="step-title">Refinamiento — instrucciones cortas y específicas</div><div class="step-desc">Los mejores refinamientos son instrucciones de 1-2 frases muy concretas. No reescribas el prompt entero — simplemente di qué cambiar y cómo. "El segundo párrafo suena demasiado defensivo, hazlo más confiado." "El cierre es débil, necesita una CTA más específica." "Elimina los puntos 3 y 5, no son relevantes para este cliente."</div></div></div>
+      <div class="step-item"><div class="step-dot">4</div><div class="step-body"><div class="step-title">Consolidación — extraer el prompt final</div><div class="step-desc">Una vez que llegues al resultado que quieres, dedica 2 minutos a construir el prompt completo que lo hubiera producido directamente. Ese prompt consolidado es el que guardas en tu biblioteca para reutilizar. El proceso de iteración te ha enseñado exactamente qué necesita este tipo de tarea.</div></div></div>
+    </div>
+
+    <div class="divider"></div>
+    <h2>Comandos de refinamiento más útiles</h2>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Tipo de problema</th><th>Instrucción de refinamiento</th></tr></thead>
+      <tbody>
+        <tr><td>Demasiado largo</td><td>"Recórtalo al 60%. Mantén todos los puntos de valor, elimina el relleno."</td></tr>
+        <tr><td>Tono incorrecto</td><td>"El tono es demasiado [adjetivo]. Rehazlo más [adjetivo opuesto], sin perder el contenido."</td></tr>
+        <tr><td>Muy genérico</td><td>"Añade 2-3 detalles específicos para [tipo de cliente/sector/situación]. Nada de afirmaciones generales."</td></tr>
+        <tr><td>Estructura mala</td><td>"Reorganiza en: [estructura que quieres]. La información es correcta, solo cambia el orden y el formato."</td></tr>
+        <tr><td>Falta punch en el cierre</td><td>"El cierre es débil. Rehaz solo el último párrafo con un CTA más directo y un beneficio concreto."</td></tr>
+        <tr><td>Demasiado técnico</td><td>"Reescribe eliminando todos los tecnicismos. El texto debe entenderlo alguien sin conocimiento técnico."</td></tr>
+        <tr><td>Falta urgencia</td><td>"Añade urgencia real (no artificial) basada en el riesgo o coste de no actuar. Máximo 1 frase adicional."</td></tr>
+        <tr><td>Voz poco convincente</td><td>"Suena inseguro. Reescríbelo con la confianza de alguien que ha resuelto exactamente este problema 50 veces."</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="divider"></div>
+    <h2>Técnica de los 3 resultados</h2>
+    <p>Para tareas creativas o de alta importancia, pide 3 versiones diferentes en el primer prompt en lugar de una sola. Especifica qué debe ser diferente en cada versión. Esto te da un rango de opciones para elegir o combinar, y acelera mucho el proceso de llegar al resultado óptimo.</p>
+    <div class="prompt" id="tres_ver">Escribe 3 versiones de este correo de propuesta comercial.
+Las 3 versiones deben cubrir el mismo contenido pero con enfoques distintos:
+- Versión A: foco en el riesgo de no actuar (argumento de miedo a perder)
+- Versión B: foco en la oportunidad y el retorno (argumento de ganancia)
+- Versión C: foco en la historia del cliente (argumento de empatía y comprensión)
+
+Para cada versión: asunto del email + cuerpo de máximo 120 palabras.
+Contexto: [describe la situación del cliente]<button class="copy-btn" onclick="copyPrompt('tres_ver')">⎘ Copiar</button></div>
+
+    <div class="divider"></div>
+    <h2>Prompts de meta-análisis</h2>
+    <p>Una técnica avanzada: usa la IA para que analice y mejore sus propios outputs, o para que te ayude a mejorar tu prompt.</p>
+    <div class="prompt" id="meta1">He escrito este prompt: [tu prompt]
+Y he obtenido este resultado: [resultado obtenido]
+El problema es que [describe qué falla específicamente].
+
+Analiza:
+1) ¿Qué parte del prompt es la causa del problema?
+2) ¿Qué le falta al prompt para evitar ese problema?
+3) Reescribe el prompt corregido.
+4) Genera el resultado con el prompt corregido.<button class="copy-btn" onclick="copyPrompt('meta1')">⎘ Copiar</button></div>
+  </div>
+
+  <!-- TIPOS DE PROMPT -->
+  <div id="tipos" class="page">
+    <div class="page-header">
+      <div class="section-chip">06 · Técnica avanzada</div>
+      <h1>Tipos de prompt</h1>
+      <p class="lead">No existe un único tipo de prompt. Conocer las diferentes estructuras te permite elegir la más efectiva para cada tarea, en lugar de usar siempre el mismo patrón.</p>
+    </div>
+
+    <h2>Los 7 tipos fundamentales</h2>
+
+    <div class="expand-section" id="tp1">
+      <div class="expand-header" onclick="toggleExpand('tp1')">
+        <span class="expand-title">📋 Prompt de instrucción directa</span>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-body">
+        <p>El tipo más común. Una instrucción clara sobre qué hacer, sin ejemplos previos. Funciona bien cuando la tarea es bien conocida por el modelo y el contexto es suficientemente preciso.</p>
+        <p><strong style="color:var(--text)">Cuándo usarlo:</strong> tareas claras y bien definidas — redactar, resumir, traducir, reformatear, analizar con criterios específicos.</p>
+        <div class="prompt" id="t_instruccion">Actúa como consultor de comunicación corporativa.
+Reescribe este párrafo para que suene confiado y orientado al valor,
+eliminando todo lenguaje pasivo y defensivo.
+Mantén el mismo mensaje central pero con 40% menos palabras.
+[pega el párrafo aquí]<button class="copy-btn" onclick="copyPrompt('t_instruccion')">⎘ Copiar</button></div>
+      </div>
+    </div>
+
+    <div class="expand-section" id="tp2">
+      <div class="expand-header" onclick="toggleExpand('tp2')">
+        <span class="expand-title">🎭 Prompt de rol (Role prompting)</span>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-body">
+        <p>Asignas al modelo una identidad específica antes de la tarea. El rol activa un conjunto de conocimientos, vocabulario y perspectiva que condiciona toda la respuesta. Es especialmente potente cuando el rol tiene expertise muy específico.</p>
+        <p><strong style="color:var(--text)">Cuándo usarlo:</strong> cuando necesitas una perspectiva experta concreta, análisis desde un perfil específico, o textos que deben sonar como escritos por alguien con experiencia real en un dominio.</p>
+        <div class="prompt" id="t_rol">Eres el director de negocio de una empresa cliente.
+Llevas 3 años con el mismo proveedor de servicios IT y estás
+considerando cambiarlo por precio y falta de proactividad.
+
+Desde esa perspectiva, analiza esta propuesta de renovación:
+1) ¿Qué te convence?
+2) ¿Qué te genera desconfianza?
+3) ¿Qué echarías en falta para decidir?
+4) ¿En qué punto dejarías de leer?
+Sé brutalmente honesto. No suavices el análisis.<button class="copy-btn" onclick="copyPrompt('t_rol')">⎘ Copiar</button></div>
+      </div>
+    </div>
+
+    <div class="expand-section" id="tp3">
+      <div class="expand-header" onclick="toggleExpand('tp3')">
+        <span class="expand-title">📚 Few-shot prompting (con ejemplos)</span>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-body">
+        <p>Proporcionas 1-3 ejemplos del output deseado antes de pedir el real. El modelo extrae el patrón de los ejemplos y lo aplica a la nueva tarea. Es el método más preciso para calibrar estilo, formato y tono cuando las descripciones abstractas no son suficientes.</p>
+        <p><strong style="color:var(--text)">Cuándo usarlo:</strong> cuando tienes un estilo muy específico que quieres replicar, cuando los resultados genéricos no se parecen a lo que necesitas, o cuando trabajas con formatos muy concretos.</p>
+        <div class="prompt" id="t_fewshot">Escribe titulares de email de ventas en el mismo estilo que estos ejemplos:
+
+Ejemplo 1: "3 razones por las que el 40% de los incidentes en pymes se podrían evitar"
+Ejemplo 2: "Lo que su competidor hace diferente en ciberseguridad (y usted no sabe)"
+Ejemplo 3: "El correo que ningún director quiere recibir a las 9 de la mañana"
+
+Características del estilo: específico, orientado al miedo a perder, con dato o paradoja, tono consultor no vendedor.
+
+Ahora escribe 5 titulares para el tema: [tema de tu campaña]<button class="copy-btn" onclick="copyPrompt('t_fewshot')">⎘ Copiar</button></div>
+      </div>
+    </div>
+
+    <div class="expand-section" id="tp4">
+      <div class="expand-header" onclick="toggleExpand('tp4')">
+        <span class="expand-title">🔗 Chain-of-thought (razonamiento paso a paso)</span>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-body">
+        <p>Pides al modelo que razone explícitamente antes de dar la respuesta final. Esto reduce errores en tareas de análisis, lógica y decisión. El modelo que "piensa en voz alta" comete menos errores que el que responde directamente.</p>
+        <p><strong style="color:var(--text)">Cuándo usarlo:</strong> análisis complejos, decisiones con múltiples factores, problemas que requieren lógica paso a paso, evaluaciones con criterios múltiples.</p>
+        <div class="prompt" id="t_cot">Antes de responder, razona paso a paso:
+
+1. ¿Cuáles son los factores más relevantes en esta decisión?
+2. ¿Qué información falta que cambiaría el análisis?
+3. ¿Cuáles son los riesgos de cada opción?
+4. ¿Cuál es la recomendación y por qué?
+
+Solo después de razonar, dame la recomendación final en máximo 3 frases.
+
+SITUACIÓN A ANALIZAR: [describe la decisión o problema]<button class="copy-btn" onclick="copyPrompt('t_cot')">⎘ Copiar</button></div>
+      </div>
+    </div>
+
+    <div class="expand-section" id="tp5">
+      <div class="expand-header" onclick="toggleExpand('tp5')">
+        <span class="expand-title">🔁 Prompt encadenado (prompt chaining)</span>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-body">
+        <p>Divides una tarea compleja en prompts secuenciales donde el output de uno se convierte en el input del siguiente. Cada prompt hace una cosa bien en lugar de intentar hacer todo mal. Es la estructura más poderosa para tareas complejas y documentos de calidad.</p>
+        <p><strong style="color:var(--text)">Cuándo usarlo:</strong> creación de documentos largos, flujos de análisis complejos, generación de contenido que requiere varios pasos de refinamiento.</p>
+        <div class="tip-block">💡 <strong>Flujo típico de 3 pasos para una propuesta comercial:</strong><br>
+        Prompt 1: "Analiza la situación del cliente y dame los 3 problemas principales que debería abordar nuestra solución."<br>
+        Prompt 2: "Basándote en ese análisis, escribe la sección 'Diagnóstico' de la propuesta."<br>
+        Prompt 3: "Con ese diagnóstico, escribe la sección 'Solución propuesta' argumentando cada elemento contra el problema identificado."</div>
+      </div>
+    </div>
+
+    <div class="expand-section" id="tp6">
+      <div class="expand-header" onclick="toggleExpand('tp6')">
+        <span class="expand-title">🔴 Red team prompting (crítica y adversarial)</span>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-body">
+        <p>Pides al modelo que actúe como un crítico, escéptico o adversario para encontrar los puntos débiles de algo antes de que lo haga alguien externo. Es una de las técnicas más valiosas para mejorar documentos, propuestas y argumentarios.</p>
+        <p><strong style="color:var(--text)">Cuándo usarlo:</strong> revisión de propuestas antes de enviar, preparación para negociaciones difíciles, validación de argumentos, detección de puntos ciegos en tu razonamiento.</p>
+        <div class="prompt" id="t_redteam">Actúa como un evaluador muy exigente y escéptico.
+He escrito esta propuesta comercial. Tu trabajo es destruirla.
+
+Analiza:
+1) Los 3 argumentos más débiles y por qué no convencen
+2) Las afirmaciones que suenan a marketing vacío sin prueba real
+3) Lo que el cliente pensará pero no dirá en voz alta
+4) La pregunta más incómoda que podría hacer y que no tengo respuesta preparada
+5) Qué cambiarías para que la propuesta fuera realmente sólida
+
+No seas amable. Sé el evaluador más crítico posible.
+[Pega la propuesta aquí]<button class="copy-btn" onclick="copyPrompt('t_redteam')">⎘ Copiar</button></div>
+      </div>
+    </div>
+
+    <div class="expand-section" id="tp7">
+      <div class="expand-header" onclick="toggleExpand('tp7')">
+        <span class="expand-title">🧩 Prompt de perspectivas múltiples</span>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="expand-body">
+        <p>Pides al modelo que analice o genere contenido desde varios puntos de vista simultáneamente. Produce análisis más ricos y equilibrados, y ayuda a anticipar cómo diferentes stakeholders percibirán algo.</p>
+        <p><strong style="color:var(--text)">Cuándo usarlo:</strong> análisis de decisiones con múltiples stakeholders, preparación de negociaciones, desarrollo de estrategia, validación de iniciativas internas.</p>
+        <div class="prompt" id="t_perspectivas">Analiza esta situación desde 3 perspectivas distintas:
+
+PERSPECTIVA 1 — El cliente (usuario final): qué necesita realmente, qué le preocupa, qué le genera fricción.
+PERSPECTIVA 2 — El comprador (quien firma el contrato): qué criterios usa para decidir, qué riesgos percibe, qué tiene que justificar internamente.
+PERSPECTIVA 3 — El competidor: qué haría diferente para ganarnos este contrato, qué vulnerabilidad nuestra explotaría.
+
+Para cada perspectiva: insight clave + implicación práctica para nuestra propuesta.
+SITUACIÓN: [describe el contexto]<button class="copy-btn" onclick="copyPrompt('t_perspectivas')">⎘ Copiar</button></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="infobox">💡 <strong>Regla de selección:</strong> Para tareas creativas o de estilo, usa few-shot. Para análisis complejos, usa chain-of-thought. Para revisión crítica, usa red team. Para todo lo demás, empieza con instrucción directa bien estructurada e itera.</div>
+  </div>
+
+  <!-- BIBLIOTECA -->
+  <div id="biblioteca" class="page">
+    <div class="page-header"><div class="section-chip">07 · Recursos</div><h1>Biblioteca de prompts</h1><p class="lead">Prompts listos para copiar y adaptar. Guárdalos en tu biblioteca personal y sustitúye los elementos entre corchetes por tu contexto específico.</p></div>
+    <div id="lib-tabs" class="pill-nav">
+      <button class="pill on" onclick="filterLib('all',this)">Todos</button>
+      <button class="pill" onclick="filterLib('clientes',this)">Clientes</button>
+      <button class="pill" onclick="filterLib('analisis',this)">Análisis</button>
+      <button class="pill" onclick="filterLib('documentos',this)">Documentos</button>
+      <button class="pill" onclick="filterLib('it',this)">IT / MSP</button>
+      <button class="pill" onclick="filterLib('reuniones',this)">Reuniones</button>
+    </div>
+    <div class="lib-item" data-cat="clientes"><h3>Cliente nuevo — primera propuesta</h3><div class="prompt" id="l1">Actúa como consultor IT senior.
+Escribe un correo de presentación de propuesta para [tipo de cliente].
+Objetivo: que quiera una reunión, no que acepte ya.
+Tono: experto, cercano, sin presión. Máximo 120 palabras.
+Destaca 1 beneficio concreto relevante para su sector.<button class="copy-btn" onclick="copyPrompt('l1')">⎘ Copiar</button></div></div>
+    <div class="lib-item" data-cat="clientes"><h3>Cliente que cuestiona el precio</h3><div class="prompt" id="l2">El cliente dice que somos caros. Escribe una respuesta que:
+- No justifique el precio a la defensiva
+- Reformule en términos de riesgo y coste real de no tenerlo
+- Incluya una pregunta que le haga reflexionar
+Tono: seguro, sin urgencia. Máximo 5 párrafos.<button class="copy-btn" onclick="copyPrompt('l2')">⎘ Copiar</button></div></div>
+    <div class="lib-item" data-cat="clientes"><h3>Follow-up sin respuesta</h3><div class="prompt" id="l3">Han pasado [X días] desde la propuesta. Escribe un follow-up que:
+- No suene desesperado
+- Añada un dato nuevo que justifique el contacto
+- Tenga una CTA fácil (sí/no o fecha)
+Máximo 4 líneas. Sin "solo quería saber si…"<button class="copy-btn" onclick="copyPrompt('l3')">⎘ Copiar</button></div></div>
+    <div class="lib-item" data-cat="clientes"><h3>Subida de precio</h3><div class="prompt" id="l4">Comunica una subida de precio el próximo trimestre.
+Preséntalo como inversión en calidad, no como subida.
+Anticipa la objeción más probable y respóndela en el mismo correo.
+Invita a hablar si tiene preguntas.
+Tono: seguro, sin disculpas.<button class="copy-btn" onclick="copyPrompt('l4')">⎘ Copiar</button></div></div>
+    <div class="lib-item" data-cat="analisis reuniones"><h3>Preparación de reunión</h3><div class="prompt" id="l5">Reunión en [X tiempo] con [tipo de persona].
+Objetivo: [objetivo].
+Dame:
+- Briefing de 5 líneas
+- Las 3 preguntas más importantes
+- Posibles objeciones y cómo responderlas
+- Resultado concreto que debo lograr
+- Frase de apertura más efectiva<button class="copy-btn" onclick="copyPrompt('l5')">⎘ Copiar</button></div></div>
+    <div class="lib-item" data-cat="analisis"><h3>Evaluación de propuesta como cliente</h3><div class="prompt" id="l6">Actúa como el cliente que recibirá esta propuesta.
+1) ¿Qué te convence?
+2) ¿Qué te genera dudas?
+3) ¿Qué echas en falta para decidir?
+4) ¿En qué punto abandonarías la lectura?
+Sé crítico como un comprador exigente.<button class="copy-btn" onclick="copyPrompt('l6')">⎘ Copiar</button></div></div>
+    <div class="lib-item" data-cat="documentos"><h3>Informe ejecutivo de 1 página</h3><div class="prompt" id="l7">Convierte estos datos en un informe ejecutivo de máximo 1 página.
+Estructura: situación / problema / solución / próximos pasos con responsable y fecha.
+Tono: lenguaje de dirección, orientado a decisión.<button class="copy-btn" onclick="copyPrompt('l7')">⎘ Copiar</button></div></div>
+    <div class="lib-item" data-cat="documentos"><h3>Argumentario de ventas</h3><div class="prompt" id="l8">Crea argumentario de 1 página para vender [servicio] a [perfil].
+Estructura: problema / solución / 3 beneficios medibles / garantía / respuesta a "es caro" / CTA.
+Tono: persuasivo sin presión, lenguaje de negocio.<button class="copy-btn" onclick="copyPrompt('l8')">⎘ Copiar</button></div></div>
+    <div class="lib-item" data-cat="it"><h3>Explicar problema técnico a no técnicos</h3><div class="prompt" id="l9">Explica [problema técnico] a un director sin IT usando una analogía cotidiana.
+Luego: impacto para su negocio (no para su sistema).
+Luego: solución en términos de acción y coste, no de tecnología.<button class="copy-btn" onclick="copyPrompt('l9')">⎘ Copiar</button></div></div>
+    <div class="lib-item" data-cat="it"><h3>Justificar inversión en seguridad</h3><div class="prompt" id="l10">Justifica la inversión en [solución].
+Habla de: coste de un incidente real (euros + horas), probabilidad real en pymes,
+coste nuestra solución vs coste del incidente.
+Por qué esperar es el mayor riesgo.
+Tono: consultor, no vendedor.<button class="copy-btn" onclick="copyPrompt('l10')">⎘ Copiar</button></div></div>
+    <div class="lib-item" data-cat="it"><h3>Análisis de correo de cliente IT</h3><div class="prompt" id="l11">Actúa como consultor IT/MSP senior.
+Analiza este correo:
+1) Qué le preocupa realmente (más allá de lo que dice)
+2) Qué riesgo no está viendo
+3) Cómo responderle para que tome acción
+4) Las 2 objeciones más probables y cómo rebatirlas<button class="copy-btn" onclick="copyPrompt('l11')">⎘ Copiar</button></div></div>
+    <div class="lib-item" data-cat="reuniones"><h3>Acta de reunión automática</h3><div class="prompt" id="l12">Convierte estas notas en un acta estructurada.
+Incluye: asistentes, decisiones tomadas, tareas con responsable y fecha,
+temas pendientes para la próxima reunión.
+Formato: escaneble, máximo 1 página.<button class="copy-btn" onclick="copyPrompt('l12')">⎘ Copiar</button></div></div>
+
+    <div class="lib-item" data-cat="documentos"><h3>Reescritura para directivo no técnico</h3><div class="prompt" id="l13">Reescribe este texto para que lo entienda un director de empresa sin conocimientos técnicos.
+Debe sonar confiado y directo. Sin tecnicismos. Máximo 3 frases.
+[Pega el texto aquí]<button class="copy-btn" onclick="copyPrompt('l13')">⎘ Copiar</button></div></div>
+
+    <div class="lib-item" data-cat="documentos"><h3>Dos versiones: técnica y ejecutiva</h3><div class="prompt" id="l14">Crea dos versiones de este documento:
+1. Versión técnica: para el equipo especialista, con todos los detalles
+2. Versión ejecutiva: para dirección, solo impacto en negocio y decisiones necesarias
+Máximo 1 página cada una.
+[Pega el documento original]<button class="copy-btn" onclick="copyPrompt('l14')">⎘ Copiar</button></div></div>
+
+    <div class="lib-item" data-cat="clientes"><h3>Correo a cliente molesto</h3><div class="prompt" id="l15">El cliente está molesto. Redacta una respuesta que:
+- Empiece reconociendo el problema (sin sobreexcusarse)
+- Explique brevemente qué ocurrió y que está resuelto
+- Ofrezca garantía adicional
+- Cierre transmitiendo que el cliente está en buenas manos
+Tono: firme, calmado, empático. Sin "disculpe las molestias".<button class="copy-btn" onclick="copyPrompt('l15')">⎘ Copiar</button></div></div>
+
+    <div class="lib-item" data-cat="analisis"><h3>Análisis DAFO de una situación</h3><div class="prompt" id="l16">Actúa como consultor estratégico.
+Haz un análisis DAFO de esta situación: [describe la situación o empresa].
+Para cada cuadrante: máximo 4 puntos, ordenados por impacto.
+Cierra con: la oportunidad más clara y la amenaza más urgente a gestionar.
+Formato: tabla 2x2 con DAFO + sección de conclusiones.<button class="copy-btn" onclick="copyPrompt('l16')">⎘ Copiar</button></div></div>
+
+    <div class="lib-item" data-cat="reuniones"><h3>Agenda de reunión estratégica</h3><div class="prompt" id="l17">Diseña la agenda de una reunión estratégica de [duración] horas sobre [tema].
+Participantes: [lista].
+Objetivo concreto al final de la reunión: [objetivo].
+Incluye: tiempo asignado a cada punto, quién lidera cada bloque,
+formato de cada sección (presentación, debate, decisión) y cómo cerrar con acción clara.<button class="copy-btn" onclick="copyPrompt('l17')">⎘ Copiar</button></div></div>
+
+    <div class="successbox" style="margin-top:20px">💾 <strong>Consejo:</strong> Crea un documento "Mis prompts" con secciones por tipo. Los expertos no crean prompts nuevos — adaptan los suyos en segundos. Usa [CORCHETES] para marcar las variables que cambias en cada uso.</div>
+  </div>
+
+</main>
+</div>
+
+<script>
+function show(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  const pg=document.getElementById(id);
+  if(pg)pg.classList.add('active');
+  if(btn){btn.classList.add('active')}
+  else{document.querySelectorAll('.nav-item').forEach(b=>{if(b.getAttribute('onclick')&&b.getAttribute('onclick').includes("'"+id+"'"))b.classList.add('active')})}
+  document.querySelector('.main').scrollTop=0;window.scrollTo(0,0);closeSidebar();
+}
+function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('overlay').classList.add('open')}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('open')}
+function copyPrompt(id){
+  const el=document.getElementById(id);if(!el)return;
+  const btn=el.querySelector('.copy-btn');
+  const clone=el.cloneNode(true);clone.querySelectorAll('.copy-btn').forEach(b=>b.remove());
+  const text=clone.innerText.trim();
+  navigator.clipboard.writeText(text).then(()=>{if(btn){btn.textContent='✓ Copiado';setTimeout(()=>{btn.innerHTML='⎘ Copiar'},2000)}}).catch(()=>{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);if(btn){btn.textContent='✓ Copiado';setTimeout(()=>{btn.innerHTML='⎘ Copiar'},2000)}});
+}
+function filterLib(cat,btn){
+  document.querySelectorAll('#lib-tabs .pill').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  document.querySelectorAll('.lib-item').forEach(item=>{if(cat==='all'){item.style.display='';return}item.style.display=(item.getAttribute('data-cat')||'').includes(cat)?'':'none'});
+}
+function toggleTheme(){
+  const html=document.documentElement;const isDark=html.getAttribute('data-theme')==='dark';const newTheme=isDark?'light':'dark';
+  html.setAttribute('data-theme',newTheme);
+  const icon=isDark?'🌙':'☀';const label=isDark?'Modo oscuro':'Modo claro';
+  document.getElementById('theme-icon').textContent=icon;document.getElementById('theme-label').textContent=label;
+  const mi=document.getElementById('theme-icon-mobile');if(mi)mi.textContent=icon;
+  updateLogo(newTheme);
+}
+function toggleExpand(id){
+  const sec=document.getElementById(id);sec.classList.toggle('open');
+  const body=sec.querySelector('.expand-body');body.classList.toggle('open');
+}
+function updateLogo(theme){
+  const src=theme==='dark'?'logo-dark.png':'logo-light.png';
+  const ml=document.getElementById('logo-main');const tl=document.getElementById('logo-top');
+  if(ml)ml.src=src;if(tl)tl.src=src;
+}
+updateLogo(document.documentElement.getAttribute('data-theme'));
+</script>
+</body>
+</html>
